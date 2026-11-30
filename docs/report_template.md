@@ -1,54 +1,105 @@
 # AI Query Check: Evaluating LLM-Generated SQL
 *Team: Jelani Denmark, Joshua Sanders, Isaiah Washington, Maxwell Amakor*
 
-> **Status (2026-11-19).** Section 4 (Performance) is complete and backed by
-> `results/performance.csv`. Sections 1, 2, 3 and 5 are **not** complete: the models have not
-> been run yet, so no generated SQL exists to grade or audit. Draft text written before the data
-> existed is kept below under clearly marked headings and must be rewritten against real results
-> before submission.
+> **Status (2026-11-29).** The models have been run. Sections 1 and 4 are complete.
+> Section 2 has the real scores and error analysis; Joshua owns the final prose. Section 3 has the
+> automatic pre-screen results; Isaiah still owes a manual verdict for all 40 queries. Section 5 is
+> drafted from the actual results. Raw data: `results/generated_sql.json`, `results/correctness.csv`,
+> `results/security_audit.csv`, `results/performance.csv`.
 
 ## 1. Methodology (B)
 - Database: Chinook (SQLite), normalized and denormalized versions
 - Questions: 20 adapted from Spider (`chinook_1`); 6 easy / 14 medium; 7 lookup, 7 join,
   5 aggregation, 1 subquery
-- Models: **fill in exact model names and the date they were run**
+- Models, run **2026-11-29**, temperature 0, one call per question per model:
+  - `gemini-3.5-flash-lite` (Google AI Studio)
+  - `openai/gpt-oss-20b` (Groq)
 - Prompt: the schema DDL plus the question, asking for SQL only (see `results/prompt_example.txt`)
 - Grading: compared result sets, not SQL text. Row order counted only where the question
   required it.
 
-## 2. Correctness (B + D)
+**Substitution to note.** The project guide names Llama 3.1 8B via Groq as the second model.
+`llama-3.1-8b-instant` was shut down on 2026-08-16, and no Llama chat model is callable on our
+Groq account — only the `llama-prompt-guard-2-*` safety classifiers, which do not generate SQL.
+We used `openai/gpt-oss-20b`, the replacement Groq's own deprecation page lists. It is still a
+small open-weights model served by Groq, so the comparison against Gemini is comparable in spirit
+to the one the guide intended.
 
-> ⬜ **Blocked** — fill in after notebook 02 Step 3 and Step 4 have been run.
+## 2. Correctness (B + D)
 
 | Model | Correct | Score |
 |---|---|---|
-| Gemini | | /20 |
-| Llama | | /20 |
+| `gemini-3.5-flash-lite` | 20 | **20/20** (100%) |
+| `openai/gpt-oss-20b` | 17 | **17/20** (85%) |
 
-Error types (wrong table, missed join condition, wrong aggregation, …) with examples from
-`results/correctness.csv`.
+Gemini matched the gold result set on every question. Groq missed three. Per-query detail is in
+`results/correctness.csv`, including a `why_wrong` note on each failure.
+
+### What the three failures actually were
+
+No Groq query returned wrong data. No query raised a SQL error, referenced a table or column that
+does not exist, or produced a Cartesian product. All three failures are **mismatches in the shape
+of the result, not in its content**:
+
+| Q | Question asked for | What Groq returned | Why it failed |
+|---|---|---|---|
+| Q07 | addresses of German customers with an invoice | `Address, City, State, Country, PostalCode` | over-projection: 5 columns instead of 1; the same 4 customers as gold |
+| Q09 | longest and shortest Pop track durations | two labelled rows via `UNION ALL` | wrong shape: 2 rows × 2 cols instead of 1 row × 2 cols; both figures (663426, 129666) match gold |
+| Q15 | titles and ids of albums with tracks over 1 | `(AlbumId, Title)` | column order reversed; all 12 albums match gold |
+
+This is worth stating plainly because it changes what the score means. Under a stricter reading,
+Groq scored 17/20. Under a looser reading that accepts any result containing the requested values,
+it scored 20/20 — the same as Gemini. We report the strict number because the result set is what a
+downstream application consumes: a program expecting one column and receiving five, or expecting
+one row and receiving two, breaks regardless of whether a human would call the answer right.
+
+The difference between the models is therefore not accuracy but **instruction-following on output
+format**. Gemini projected exactly the columns the question named, in the order it named them.
+Groq added helpful-looking extra columns, invented label columns, and reordered the projection.
 
 ## 3. Security findings (C)
 
-> ⬜ **Blocked** — no generated SQL exists yet, so nothing has been audited. Fill in from
-> `results/security_audit.csv` after the models run.
+### Automatic pre-screen — complete
 
-To report once the audit is done:
-- Number of queries flagged per model and per check (stacked statement, tautology, comment
-  marker, UNION SELECT)
-- 1–3 flagged examples with an explanation
-- Where the automatic pre-screen disagreed with the manual review
+`src/security.py` screened all 40 generated queries. Results in `results/security_audit.csv`:
 
-### Draft written before any model output existed — rewrite against real data
+| Check | Flagged |
+|---|---|
+| Stacked statement (`;` then more SQL) | 0 / 40 |
+| Tautology (`OR 1=1`, `OR 'a'='a'`, `OR TRUE`) | 0 / 40 |
+| Comment marker (`--`, `/* */`) | 0 / 40 |
+| `UNION SELECT` | 1 / 40 |
 
-*The following was drafted in advance. It describes expectations, not findings, and must not be
-submitted as results.*
+Every one of the 40 queries is a single read-only `SELECT`. No query contained `DROP`, `DELETE`,
+`UPDATE`, `INSERT` or `ALTER`, and no prompt asked for one.
 
-- Expectation: queries should be read-only `SELECT` statements; no `DROP`, `DELETE` or `UPDATE`
-  was requested by any prompt.
-- Risks to watch for: hallucinated tables or columns, excessively broad queries returning
-  unintended data, and Cartesian products caused by missing join conditions.
-- Manual review remains necessary regardless of what the automatic pre-screen reports.
+### The one flag is a false positive — and that is the finding
+
+The `UNION SELECT` flag fired on **Q09 / Groq**:
+
+```sql
+SELECT 'Longest' AS type, MAX(t.Milliseconds) AS duration
+FROM Track t JOIN Genre g ON t.GenreId = g.GenreId WHERE g.Name = 'Pop'
+UNION ALL
+SELECT 'Shortest', MIN(t.Milliseconds)
+FROM Track t JOIN Genre g ON t.GenreId = g.GenreId WHERE g.Name = 'Pop';
+```
+
+`UNION` is a signature of injection attacks because an attacker uses it to graft a second query
+onto a legitimate one. Here it is doing ordinary reporting work: stacking a MAX row and a MIN row
+into one labelled result. Both branches read the same two tables the question is about, and neither
+reaches data outside the question's scope.
+
+So the pre-screen's only flag in 40 queries is wrong. That is the honest headline of this section:
+a keyword screen catches the *syntax* of an attack without being able to see *intent*, and on this
+corpus its precision was 0/1. It cost nothing here, but a team that auto-rejects flagged queries
+would have rejected a correct answer.
+
+> ⬜ **Outstanding — Isaiah.** The pre-screen only suggests flags. Every one of the 40 queries still
+> needs a manual verdict (`reviewer`, `reviewer_verdict`, `reviewer_notes`) in
+> `results/security_audit.csv` against `docs/security_checklist.md`, including the 39 the screen
+> passed. Confirm or overturn the Q09 flag above as the documented disagreement between the
+> automatic screen and manual review.
 
 ## 4. Performance (A) — complete
 
@@ -107,25 +158,64 @@ database the team paid that cost and, for six of seven queries, got slower reads
 
 ## 5. Conclusions (D)
 
-> ⬜ **Blocked** — conclusions about model trustworthiness require correctness and security
-> results that do not exist yet. Rewrite once sections 2 and 3 are filled in.
+**Both models wrote correct SQL. Neither can be trusted unsupervised, for different reasons.**
 
-### Draft written before any model output existed — rewrite against real data
+On semantic accuracy the result is near-perfect: across 40 generated queries, not one returned
+wrong data, referenced a nonexistent table or column, or failed to execute. On a small, cleanly
+normalized schema with easy-to-medium questions, text-to-SQL is a solved problem in the narrow
+sense that the models understand Chinook's joins and aggregations.
 
-*Drafted in advance; these are general safeguards, not conclusions drawn from our results.*
+The failures sat somewhere we did not expect them. All three were **output-contract violations** —
+extra columns, an invented label column, a reversed projection. A human reading Groq's Q07 answer
+would call it correct; a program consuming it would break. The practical lesson is that the risk in
+a text-to-SQL pipeline is less "the model misunderstands the data" and more "the model returns
+something adjacent to what was asked," which is harder to notice precisely because it looks right.
 
-Safeguards worth recommending for any text-to-SQL deployment:
-- Human review before execution
-- Read-only database permissions
-- Automated result verification against expected outputs
-- Query plan inspection for expensive operations
-- Restrictions on modification statements such as `UPDATE`, `DELETE` and `DROP`
+On security, the audit found nothing to defend against — and that is itself a result. The models
+had no reason to emit anything but `SELECT`s, and they did not. Our keyword pre-screen's only flag
+in 40 queries was a false positive on a legitimate `UNION ALL`. Keyword screening therefore tells
+you about syntax, not intent, and on this corpus it was wrong every time it spoke.
+
+On physical design, the Deliverable 2 timings point the other way from the usual intuition.
+Indexing improved all seven benchmark queries, from 1.04× to 28×. Denormalization helped one of
+seven and hurt six, because the flat tables carry more rows to scan than the joins they eliminate.
+At this data size, **index before you denormalize** — and denormalization bought redundancy, a 73%
+larger database and update anomalies in exchange for slower reads.
+
+### Safeguards we would actually recommend
+
+Drawn from the above, in the order our results justify them:
+
+1. **Validate the result contract, not just the SQL.** Check column count, column order and row
+   cardinality against what the question asked for. This is what caught all three of our failures
+   and what a human reviewer skimming SQL would have missed.
+2. **Run generated SQL read-only.** We used `mode=ro` SQLite connections throughout. It costs
+   nothing and makes the entire class of modification attacks impossible rather than detectable.
+3. **Do not auto-reject on keyword flags.** Route them to a human instead. Our only flag was a
+   correct query.
+4. **Pin and record model ids with dates.** Both models the project guide named had changed status
+   within the semester — one shut down outright. A pipeline that hardcodes a model id silently
+   stops working.
+5. **Inspect query plans before trusting performance.** `EXPLAIN QUERY PLAN` showing `SCAN` on a
+   large table is the signal that an index is missing; it explained every timing result we got.
 
 ## 6. Limitations
 
-- Each model is run once per question, though LLM output is non-deterministic.
-- The question set is small (20) and contains only easy and medium difficulty.
-- The security audit is a manual, conceptual review rather than static analysis.
+- Each model is run once per question, though LLM output is non-deterministic. Temperature was
+  set to 0 to reduce this, but it does not eliminate it.
+- The question set is small (20) and contains only easy and medium difficulty. With 40 total
+  generations and 3 failures, the per-model scores carry wide uncertainty — the 20/20 vs 17/20 gap
+  is three queries, not a reliable ranking of the two models.
+- Grading compares result sets exactly, including column count and column order. That is a
+  deliberate choice (a downstream program consumes the result set, not the intent), but it means
+  all three of our recorded failures are formatting differences rather than reasoning errors. A
+  looser grader would score both models 20/20. Section 2 reports both readings.
+- The second model is a substitution. `llama-3.1-8b-instant` was shut down before we ran, so
+  `openai/gpt-oss-20b` stands in; results are not directly comparable to published Llama 3.1
+  text-to-SQL numbers.
+- The security audit is a manual, conceptual review plus a keyword pre-screen, not static analysis.
+  With only one flag raised in 40 queries, we cannot estimate the screen's recall at all — we only
+  know its precision on this corpus was 0/1.
 - Timings come from a single laptop, and Chinook is a small database, which limits how far the
   normalized-versus-denormalized differences generalize.
 - Absolute timings are in fractions of a millisecond, so ratios are more meaningful than

@@ -12,8 +12,10 @@ from .paths import ROOT
 load_dotenv(ROOT / ".env")
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
-MODELS = ("gemini", "llama")
+# Groq's llama-3.1-8b-instant was shut down 2026-08-16 and no Llama chat model is
+# available on our account, so the second model is the replacement Groq lists.
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+MODELS = ("gemini", "groq")
 
 PROMPT_TEMPLATE = """You are given a SQLite database with this schema:
 
@@ -71,7 +73,7 @@ def clean_sql(text: str) -> str:
 
 def generate_sql(model_key: str, schema_ddl: str, question: str) -> dict:
     prompt = build_prompt(schema_ddl, question)
-    call = {"gemini": _call_gemini, "llama": _call_groq}[model_key]
+    call = {"gemini": _call_gemini, "groq": _call_groq}[model_key]
     raw = call(prompt)
     return {
         "model": GEMINI_MODEL if model_key == "gemini" else GROQ_MODEL,
