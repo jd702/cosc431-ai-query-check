@@ -56,23 +56,39 @@ Everyone writes gold SQL: B picks the questions and splits them across all four 
 
 ## Deliverable 2: after the physical design and security units
 
+**Status as of 2026-11-29: the models have been run.** Gemini scored 20/20, Groq 17/20. All raw
+data is committed under `results/`. Nobody should re-run Step 3 — the generations are cached and
+the guide requires one run per question per model.
+
 | # | Task | Who | Done |
 |---|---|---|---|
-| 1 | Everyone creates their **own** Gemini + Groq keys in their own `.env` | All | ☐ |
-| 2 | Check current model names and rate limits, then update `.env.example` if they changed | D | ☐ |
-| 3 | Run notebook 02 Step 3 **once** on one machine, then commit `results/generated_sql.json` so no one else re-runs it | D | ☐ |
-| 4 | Step 4: grade, then fill in `why_wrong` for each incorrect query in `results/correctness.csv` | D + B | ☐ |
-| 5 | Step 5: manual security audit of **every** generated query → `results/security_audit.csv` | C (+A reviews) | ☐ |
-| 6 | Step 6: write 3–5 benchmark queries (joins / WHERE on non-key columns) in `data/benchmark_queries.json`, then run timing | A | ☐ |
-| 7 | Report: A writes performance, B methodology + correctness, C security, D conclusions + limitations | All | ☐ |
+| 1 | Everyone creates their **own** Gemini + Groq keys in their own `.env` | All | ◐ Jelani done; Joshua / Isaiah / Maxwell still need theirs to re-run anything locally |
+| 2 | Check current model names and rate limits, then update `.env.example` if they changed | D | ☑ |
+| 3 | Run notebook 02 Step 3 **once** on one machine, then commit `results/generated_sql.json` so no one else re-runs it | D | ☑ 40/40 cached, 2026-11-29 |
+| 4 | Step 4: grade, then fill in `why_wrong` for each incorrect query in `results/correctness.csv` | D + B | ☑ 3 failures, all annotated |
+| 5 | Step 5: manual security audit of **every** generated query → `results/security_audit.csv` | C (+A reviews) | ☐ **Isaiah — next up.** Auto pre-screen is done (1 flag, a false positive). All 40 need a manual verdict. |
+| 6 | Step 6: write 3–5 benchmark queries (joins / WHERE on non-key columns) in `data/benchmark_queries.json`, then run timing | A | ☑ 7 queries, `results/performance.csv` |
+| 7 | Report: A writes performance, B methodology + correctness, C security, D conclusions + limitations | All | ◐ Sections 1, 2, 4, 5, 6 drafted against real data. Section 3 waits on #5. Each owner reviews and finalizes their own prose. |
 | 8 | Slides: each person presents their own section. Hold a dry run where everyone explains a section that isn't theirs | All | ☐ |
 
+### Two notes for whoever runs things next
+
+- **Do not re-run Step 6 from the notebook.** `results/performance.csv` was produced at a higher
+  repetition count (best of 9 × 50) than the notebook's default (5 × 20). The notebook's defaults
+  gave contradictory results — a query appearing slower *with* an index — and the report quotes the
+  higher-repetition numbers. Re-running the notebook cell would overwrite them with noisier data.
+- **`scripts/run_d2_pipeline.py`** is the terminal equivalent of notebook Steps 3–5, for Windows or
+  macOS. It is cache-safe: it never re-calls the API for a pair already in
+  `results/generated_sql.json`, and it never clobbers the reviewer columns in
+  `results/security_audit.csv`.
+
 **D2 submission checklist**
-- ☐ Generated SQL from both models: `results/generated_sql.json`
-- ☐ Correctness score per model + notes: `results/correctness.csv`
-- ☐ Security checklist for every query + flagged examples: `results/security_audit.csv`
-- ☐ 4-condition timing + interpretation: `results/performance.csv` + report
-- ☐ Written report: `docs/report_template.md`
+- ☑ Generated SQL from both models: `results/generated_sql.json`
+- ☑ Correctness score per model + notes: `results/correctness.csv`
+- ◐ Security checklist for every query + flagged examples: `results/security_audit.csv` — auto
+  flags in, manual verdicts outstanding (Isaiah)
+- ☑ 4-condition timing + interpretation: `results/performance.csv` + report section 4
+- ◐ Written report: `docs/report_template.md` — section 3 outstanding
 - ☐ Presentation slides
 
 ---

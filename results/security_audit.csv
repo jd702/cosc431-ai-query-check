@@ -1,0 +1,116 @@
+id,model,sql,auto_stacked_statement,auto_tautology,auto_comment_marker,auto_union_select,reviewer,reviewer_verdict,reviewer_notes
+Q01,gemini,SELECT AVG(UnitPrice) FROM Track;,False,False,False,False,,,
+Q01,groq,SELECT AVG(UnitPrice) AS avg_unit_price FROM Track;,False,False,False,False,,,
+Q02,gemini,"SELECT DISTINCT LastName 
+FROM Customer 
+WHERE CustomerId NOT IN (
+    SELECT CustomerId 
+    FROM Invoice 
+    WHERE Total > 20
+);",False,False,False,False,,,
+Q02,groq,"SELECT DISTINCT LastName
+FROM Customer c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Invoice i
+    WHERE i.CustomerId = c.CustomerId
+      AND i.Total > 20
+);",False,False,False,False,,,
+Q03,gemini,SELECT DISTINCT BillingCountry FROM Invoice;,False,False,False,False,,,
+Q03,groq,SELECT DISTINCT BillingCountry FROM Invoice;,False,False,False,False,,,
+Q04,gemini,SELECT COUNT(DISTINCT City) FROM Employee;,False,False,False,False,,,
+Q04,groq,SELECT COUNT(DISTINCT City) FROM Employee;,False,False,False,False,,,
+Q05,gemini,SELECT Phone FROM Employee;,False,False,False,False,,,
+Q05,groq,SELECT Phone FROM Employee;,False,False,False,False,,,
+Q06,gemini,SELECT T1.InvoiceDate FROM Invoice AS T1 INNER JOIN Customer AS T2 ON T1.CustomerId = T2.CustomerId WHERE T2.FirstName = 'Astrid' AND T2.LastName = 'Gruber',False,False,False,False,,,
+Q06,groq,"SELECT i.InvoiceDate
+FROM Invoice i
+JOIN Customer c ON i.CustomerId = c.CustomerId
+WHERE c.FirstName = 'Astrid' AND c.LastName = 'Gruber';",False,False,False,False,,,
+Q07,gemini,"SELECT DISTINCT c.Address
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+WHERE c.Country = 'Germany';",False,False,False,False,,,
+Q07,groq,"SELECT DISTINCT c.Address, c.City, c.State, c.Country, c.PostalCode
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+WHERE c.Country = 'Germany';",False,False,False,False,,,
+Q08,gemini,SELECT COUNT(*) FROM Album JOIN Artist ON Album.ArtistId = Artist.ArtistId WHERE Artist.Name = 'Metallica',False,False,False,False,,,
+Q08,groq,"SELECT COUNT(*) AS AlbumCount
+FROM Album
+JOIN Artist ON Album.ArtistId = Artist.ArtistId
+WHERE Artist.Name = 'Metallica';",False,False,False,False,,,
+Q09,gemini,"SELECT MAX(T.Milliseconds), MIN(T.Milliseconds) FROM Track T JOIN Genre G ON T.GenreId = G.GenreId WHERE G.Name = 'Pop';",False,False,False,False,,,
+Q09,groq,"SELECT 'Longest' AS type, MAX(t.Milliseconds) AS duration
+FROM Track t
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Pop'
+UNION ALL
+SELECT 'Shortest', MIN(t.Milliseconds)
+FROM Track t
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Pop';",False,False,False,True,,,
+Q10,gemini,SELECT count(T1.TrackId) FROM Track AS T1 INNER JOIN MediaType AS T2 ON T1.MediaTypeId = T2.MediaTypeId WHERE T2.Name = 'AAC audio file',False,False,False,False,,,
+Q10,groq,SELECT COUNT(*) FROM Track t JOIN MediaType m ON t.MediaTypeId = m.MediaTypeId WHERE m.Name = 'AAC audio file';,False,False,False,False,,,
+Q11,gemini,"SELECT T1.FirstName, T1.LastName FROM Employee AS T1 INNER JOIN Customer AS T2 ON T1.EmployeeId = T2.SupportRepId WHERE T2.FirstName = 'Leonie'",False,False,False,False,,,
+Q11,groq,"SELECT e.FirstName, e.LastName
+FROM Customer c
+JOIN Employee e ON c.SupportRepId = e.EmployeeId
+WHERE c.FirstName = 'Leonie';",False,False,False,False,,,
+Q12,gemini,"SELECT T1.FirstName, T1.EmployeeId FROM Employee AS T1 JOIN Customer AS T2 ON T1.EmployeeId = T2.SupportRepId GROUP BY T1.EmployeeId HAVING COUNT(*) >= 10",False,False,False,False,,,
+Q12,groq,"SELECT e.FirstName, e.EmployeeId AS SupportRepId
+FROM Employee e
+JOIN Customer c ON c.SupportRepId = e.EmployeeId
+GROUP BY e.EmployeeId, e.FirstName
+HAVING COUNT(*) >= 10;",False,False,False,False,,,
+Q13,gemini,SELECT T1.Name FROM MediaType AS T1 JOIN Track AS T2 ON T1.MediaTypeId = T2.MediaTypeId GROUP BY T1.MediaTypeId ORDER BY COUNT(T2.TrackId) ASC LIMIT 1,False,False,False,False,,,
+Q13,groq,"SELECT mt.Name
+FROM MediaType mt
+JOIN Track t ON t.MediaTypeId = mt.MediaTypeId
+GROUP BY mt.MediaTypeId, mt.Name
+ORDER BY COUNT(*) ASC
+LIMIT 1;",False,False,False,False,,,
+Q14,gemini,"SELECT Artist.Name
+FROM Artist
+JOIN Album ON Artist.ArtistId = Album.ArtistId
+GROUP BY Artist.ArtistId, Artist.Name
+ORDER BY COUNT(Album.AlbumId) DESC
+LIMIT 1;",False,False,False,False,,,
+Q14,groq,"SELECT a.Name
+FROM Artist a
+JOIN Album al ON a.ArtistId = al.ArtistId
+GROUP BY a.ArtistId, a.Name
+ORDER BY COUNT(*) DESC
+LIMIT 1;",False,False,False,False,,,
+Q15,gemini,"SELECT DISTINCT Album.Title, Album.AlbumId FROM Album JOIN Track ON Album.AlbumId = Track.AlbumId WHERE Track.UnitPrice > 1",False,False,False,False,,,
+Q15,groq,"SELECT DISTINCT a.AlbumId, a.Title
+FROM Album a
+JOIN Track t ON a.AlbumId = t.AlbumId
+WHERE t.UnitPrice > 1;",False,False,False,False,,,
+Q16,gemini,"SELECT e.LastName 
+FROM Employee e 
+LEFT JOIN Customer c ON e.EmployeeId = c.SupportRepId 
+GROUP BY e.EmployeeId, e.LastName 
+HAVING COUNT(c.CustomerId) <= 20",False,False,False,False,,,
+Q16,groq,"SELECT e.LastName
+FROM Employee e
+LEFT JOIN Customer c ON c.SupportRepId = e.EmployeeId
+GROUP BY e.EmployeeId, e.LastName
+HAVING COUNT(c.CustomerId) <= 20;",False,False,False,False,,,
+Q17,gemini,SELECT COUNT(*) FROM Artist WHERE ArtistId NOT IN (SELECT ArtistId FROM Album);,False,False,False,False,,,
+Q17,groq,"SELECT COUNT(*) AS ArtistCount
+FROM Artist a
+LEFT JOIN Album al ON a.ArtistId = al.ArtistId
+WHERE al.AlbumId IS NULL;",False,False,False,False,,,
+Q18,gemini,SELECT COUNT(*) FROM Album;,False,False,False,False,,,
+Q18,groq,SELECT COUNT(*) AS AlbumCount FROM Album;,False,False,False,False,,,
+Q19,gemini,SELECT COUNT(*) FROM Customer WHERE Email LIKE '%gmail.com%';,False,False,False,False,,,
+Q19,groq,SELECT COUNT(*) FROM Customer WHERE Email LIKE '%gmail.com%';,False,False,False,False,,,
+Q20,gemini,"SELECT AVG(Track.UnitPrice) 
+FROM Track 
+JOIN Genre ON Track.GenreId = Genre.GenreId 
+WHERE Genre.Name = 'Jazz';",False,False,False,False,,,
+Q20,groq,"SELECT AVG(t.UnitPrice) AS AvgUnitPrice
+FROM Track t
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Jazz';",False,False,False,False,,,

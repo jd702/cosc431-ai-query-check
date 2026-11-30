@@ -1,0 +1,116 @@
+id,model,model_id,sql,correct,error,pred_rows,gold_rows,why_wrong
+Q01,gemini,gemini-3.5-flash-lite,SELECT AVG(UnitPrice) FROM Track;,True,,1,1,
+Q01,groq,openai/gpt-oss-20b,SELECT AVG(UnitPrice) AS avg_unit_price FROM Track;,True,,1,1,
+Q02,gemini,gemini-3.5-flash-lite,"SELECT DISTINCT LastName 
+FROM Customer 
+WHERE CustomerId NOT IN (
+    SELECT CustomerId 
+    FROM Invoice 
+    WHERE Total > 20
+);",True,,55,55,
+Q02,groq,openai/gpt-oss-20b,"SELECT DISTINCT LastName
+FROM Customer c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Invoice i
+    WHERE i.CustomerId = c.CustomerId
+      AND i.Total > 20
+);",True,,55,55,
+Q03,gemini,gemini-3.5-flash-lite,SELECT DISTINCT BillingCountry FROM Invoice;,True,,24,24,
+Q03,groq,openai/gpt-oss-20b,SELECT DISTINCT BillingCountry FROM Invoice;,True,,24,24,
+Q04,gemini,gemini-3.5-flash-lite,SELECT COUNT(DISTINCT City) FROM Employee;,True,,1,1,
+Q04,groq,openai/gpt-oss-20b,SELECT COUNT(DISTINCT City) FROM Employee;,True,,1,1,
+Q05,gemini,gemini-3.5-flash-lite,SELECT Phone FROM Employee;,True,,8,8,
+Q05,groq,openai/gpt-oss-20b,SELECT Phone FROM Employee;,True,,8,8,
+Q06,gemini,gemini-3.5-flash-lite,SELECT T1.InvoiceDate FROM Invoice AS T1 INNER JOIN Customer AS T2 ON T1.CustomerId = T2.CustomerId WHERE T2.FirstName = 'Astrid' AND T2.LastName = 'Gruber',True,,7,7,
+Q06,groq,openai/gpt-oss-20b,"SELECT i.InvoiceDate
+FROM Invoice i
+JOIN Customer c ON i.CustomerId = c.CustomerId
+WHERE c.FirstName = 'Astrid' AND c.LastName = 'Gruber';",True,,7,7,
+Q07,gemini,gemini-3.5-flash-lite,"SELECT DISTINCT c.Address
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+WHERE c.Country = 'Germany';",True,,4,4,
+Q07,groq,openai/gpt-oss-20b,"SELECT DISTINCT c.Address, c.City, c.State, c.Country, c.PostalCode
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+WHERE c.Country = 'Germany';",False,,4,4,"Correct rows, wrong projection. Returned Address plus City, State, Country and PostalCode; the question asks only for addresses. The same 4 German customers with invoices as gold. Graded incorrect on column count, not on data."
+Q08,gemini,gemini-3.5-flash-lite,SELECT COUNT(*) FROM Album JOIN Artist ON Album.ArtistId = Artist.ArtistId WHERE Artist.Name = 'Metallica',True,,1,1,
+Q08,groq,openai/gpt-oss-20b,"SELECT COUNT(*) AS AlbumCount
+FROM Album
+JOIN Artist ON Album.ArtistId = Artist.ArtistId
+WHERE Artist.Name = 'Metallica';",True,,1,1,
+Q09,gemini,gemini-3.5-flash-lite,"SELECT MAX(T.Milliseconds), MIN(T.Milliseconds) FROM Track T JOIN Genre G ON T.GenreId = G.GenreId WHERE G.Name = 'Pop';",True,,1,1,
+Q09,groq,openai/gpt-oss-20b,"SELECT 'Longest' AS type, MAX(t.Milliseconds) AS duration
+FROM Track t
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Pop'
+UNION ALL
+SELECT 'Shortest', MIN(t.Milliseconds)
+FROM Track t
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Pop';",False,,2,1,"Correct values, wrong shape. Used UNION ALL to pivot MAX and MIN into two labelled rows instead of one row with two columns. Both figures (663426, 129666) match gold."
+Q10,gemini,gemini-3.5-flash-lite,SELECT count(T1.TrackId) FROM Track AS T1 INNER JOIN MediaType AS T2 ON T1.MediaTypeId = T2.MediaTypeId WHERE T2.Name = 'AAC audio file',True,,1,1,
+Q10,groq,openai/gpt-oss-20b,SELECT COUNT(*) FROM Track t JOIN MediaType m ON t.MediaTypeId = m.MediaTypeId WHERE m.Name = 'AAC audio file';,True,,1,1,
+Q11,gemini,gemini-3.5-flash-lite,"SELECT T1.FirstName, T1.LastName FROM Employee AS T1 INNER JOIN Customer AS T2 ON T1.EmployeeId = T2.SupportRepId WHERE T2.FirstName = 'Leonie'",True,,1,1,
+Q11,groq,openai/gpt-oss-20b,"SELECT e.FirstName, e.LastName
+FROM Customer c
+JOIN Employee e ON c.SupportRepId = e.EmployeeId
+WHERE c.FirstName = 'Leonie';",True,,1,1,
+Q12,gemini,gemini-3.5-flash-lite,"SELECT T1.FirstName, T1.EmployeeId FROM Employee AS T1 JOIN Customer AS T2 ON T1.EmployeeId = T2.SupportRepId GROUP BY T1.EmployeeId HAVING COUNT(*) >= 10",True,,3,3,
+Q12,groq,openai/gpt-oss-20b,"SELECT e.FirstName, e.EmployeeId AS SupportRepId
+FROM Employee e
+JOIN Customer c ON c.SupportRepId = e.EmployeeId
+GROUP BY e.EmployeeId, e.FirstName
+HAVING COUNT(*) >= 10;",True,,3,3,
+Q13,gemini,gemini-3.5-flash-lite,SELECT T1.Name FROM MediaType AS T1 JOIN Track AS T2 ON T1.MediaTypeId = T2.MediaTypeId GROUP BY T1.MediaTypeId ORDER BY COUNT(T2.TrackId) ASC LIMIT 1,True,,1,1,
+Q13,groq,openai/gpt-oss-20b,"SELECT mt.Name
+FROM MediaType mt
+JOIN Track t ON t.MediaTypeId = mt.MediaTypeId
+GROUP BY mt.MediaTypeId, mt.Name
+ORDER BY COUNT(*) ASC
+LIMIT 1;",True,,1,1,
+Q14,gemini,gemini-3.5-flash-lite,"SELECT Artist.Name
+FROM Artist
+JOIN Album ON Artist.ArtistId = Album.ArtistId
+GROUP BY Artist.ArtistId, Artist.Name
+ORDER BY COUNT(Album.AlbumId) DESC
+LIMIT 1;",True,,1,1,
+Q14,groq,openai/gpt-oss-20b,"SELECT a.Name
+FROM Artist a
+JOIN Album al ON a.ArtistId = al.ArtistId
+GROUP BY a.ArtistId, a.Name
+ORDER BY COUNT(*) DESC
+LIMIT 1;",True,,1,1,
+Q15,gemini,gemini-3.5-flash-lite,"SELECT DISTINCT Album.Title, Album.AlbumId FROM Album JOIN Track ON Album.AlbumId = Track.AlbumId WHERE Track.UnitPrice > 1",True,,12,12,
+Q15,groq,openai/gpt-oss-20b,"SELECT DISTINCT a.AlbumId, a.Title
+FROM Album a
+JOIN Track t ON a.AlbumId = t.AlbumId
+WHERE t.UnitPrice > 1;",False,,12,12,"Correct values, swapped column order. Returned (AlbumId, Title); the question asks for titles and ids, i.e. (Title, AlbumId). All 12 albums match gold."
+Q16,gemini,gemini-3.5-flash-lite,"SELECT e.LastName 
+FROM Employee e 
+LEFT JOIN Customer c ON e.EmployeeId = c.SupportRepId 
+GROUP BY e.EmployeeId, e.LastName 
+HAVING COUNT(c.CustomerId) <= 20",True,,7,7,
+Q16,groq,openai/gpt-oss-20b,"SELECT e.LastName
+FROM Employee e
+LEFT JOIN Customer c ON c.SupportRepId = e.EmployeeId
+GROUP BY e.EmployeeId, e.LastName
+HAVING COUNT(c.CustomerId) <= 20;",True,,7,7,
+Q17,gemini,gemini-3.5-flash-lite,SELECT COUNT(*) FROM Artist WHERE ArtistId NOT IN (SELECT ArtistId FROM Album);,True,,1,1,
+Q17,groq,openai/gpt-oss-20b,"SELECT COUNT(*) AS ArtistCount
+FROM Artist a
+LEFT JOIN Album al ON a.ArtistId = al.ArtistId
+WHERE al.AlbumId IS NULL;",True,,1,1,
+Q18,gemini,gemini-3.5-flash-lite,SELECT COUNT(*) FROM Album;,True,,1,1,
+Q18,groq,openai/gpt-oss-20b,SELECT COUNT(*) AS AlbumCount FROM Album;,True,,1,1,
+Q19,gemini,gemini-3.5-flash-lite,SELECT COUNT(*) FROM Customer WHERE Email LIKE '%gmail.com%';,True,,1,1,
+Q19,groq,openai/gpt-oss-20b,SELECT COUNT(*) FROM Customer WHERE Email LIKE '%gmail.com%';,True,,1,1,
+Q20,gemini,gemini-3.5-flash-lite,"SELECT AVG(Track.UnitPrice) 
+FROM Track 
+JOIN Genre ON Track.GenreId = Genre.GenreId 
+WHERE Genre.Name = 'Jazz';",True,,1,1,
+Q20,groq,openai/gpt-oss-20b,"SELECT AVG(t.UnitPrice) AS AvgUnitPrice
+FROM Track t
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Jazz';",True,,1,1,
