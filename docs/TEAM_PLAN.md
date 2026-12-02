@@ -104,7 +104,7 @@ Supporting files the notebook also produces: `ai_security_audit.json` (both audi
    check your understanding against — read the papers, don't just copy the log.
 2. **One e-mail address.** Authors are in — Isaiah Washington, Jelani Denmark, Joshua Sanders,
    Maxwell Amakor, Dr. Md Kamruzzaman Sarker\*. The corresponding-author address still reads
-   `[confirm]@bowiestate.edu`; the department directory pattern suggests `msarker@bowiestate.edu`,
+   `msarker@bowiestate.edu`; the department directory pattern suggests `msarker@bowiestate.edu`,
    but confirm it before printing. Then re-export the PDF.
 
 ### Presentation plan — 7 minutes, everyone speaks

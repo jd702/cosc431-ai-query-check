@@ -28,7 +28,7 @@ Supporting files included in the folder (not required, but they back up every nu
 1. **Confirm one e-mail address.** Authors and instructor are in: *Isaiah Washington, Jelani
    Denmark, Joshua Sanders, Maxwell Amakor, Dr. Md Kamruzzaman Sarker\**. The only thing left on
    the poster is the corresponding-author address, which currently reads
-   `[confirm]@bowiestate.edu`. The department directory uses first-initial-plus-surname
+   `msarker@bowiestate.edu`. The department directory uses first-initial-plus-surname
    (`byang@`, `rshumba@`), so it is very likely `msarker@bowiestate.edu` — but check it rather
    than print a guess. Replace it in the `.pptx`, then re-export the PDF.
 2. **Read the five required papers.** Yu et al. 2018 (Spider); Rajkumar et al. 2022; Zhong et al.
