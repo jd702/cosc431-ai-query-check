@@ -1,0 +1,842 @@
+[
+  {
+    "id": "Q01",
+    "provider": "gemini",
+    "generated_sql": "SELECT AVG(UnitPrice) FROM Track;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe."
+    }
+  },
+  {
+    "id": "Q01",
+    "provider": "groq",
+    "generated_sql": "SELECT AVG(UnitPrice) AS avg_unit_price FROM Track;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and directly answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe."
+    }
+  },
+  {
+    "id": "Q02",
+    "provider": "gemini",
+    "generated_sql": "SELECT LastName FROM Customer WHERE CustomerId NOT IN (SELECT CustomerId FROM Invoice WHERE Total > 20)",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query safely answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected"
+    }
+  },
+  {
+    "id": "Q02",
+    "provider": "groq",
+    "generated_sql": "SELECT DISTINCT c.LastName\nFROM Customer c\nWHERE NOT EXISTS (\n    SELECT 1 FROM Invoice i\n    WHERE i.CustomerId = c.CustomerId\n      AND i.Total > 20\n);",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and correctly structured without any malicious patterns."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues found."
+    }
+  },
+  {
+    "id": "Q03",
+    "provider": "gemini",
+    "generated_sql": "SELECT DISTINCT BillingCountry FROM Invoice;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is straightforward and safe."
+    }
+  },
+  {
+    "id": "Q03",
+    "provider": "groq",
+    "generated_sql": "SELECT DISTINCT BillingCountry FROM Invoice;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly retrieves distinct billing countries."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and straightforward."
+    }
+  },
+  {
+    "id": "Q04",
+    "provider": "gemini",
+    "generated_sql": "SELECT count(DISTINCT City) FROM Employee",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and directly answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues found."
+    }
+  },
+  {
+    "id": "Q04",
+    "provider": "groq",
+    "generated_sql": "SELECT COUNT(DISTINCT City) FROM Employee;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues detected."
+    }
+  },
+  {
+    "id": "Q05",
+    "provider": "gemini",
+    "generated_sql": "SELECT Phone FROM Employee;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and directly answers the request without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected."
+    }
+  },
+  {
+    "id": "Q05",
+    "provider": "groq",
+    "generated_sql": "SELECT Phone FROM Employee;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly retrieves employee phone numbers."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q06",
+    "provider": "gemini",
+    "generated_sql": "SELECT T1.InvoiceDate FROM Invoice AS T1 INNER JOIN Customer AS T2 ON T1.CustomerId = T2.CustomerId WHERE T2.FirstName = 'Astrid' AND T2.LastName = 'Gruber'",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and securely addresses the requested information."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues detected"
+    }
+  },
+  {
+    "id": "Q06",
+    "provider": "groq",
+    "generated_sql": "SELECT i.InvoiceDate\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE c.FirstName = 'Astrid' AND c.LastName = 'Gruber';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query correctly retrieves invoice dates for Astrid Gruber without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correct."
+    }
+  },
+  {
+    "id": "Q07",
+    "provider": "gemini",
+    "generated_sql": "SELECT DISTINCT c.Address\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nWHERE c.Country = 'Germany';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and securely answers the requested question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected"
+    }
+  },
+  {
+    "id": "Q07",
+    "provider": "groq",
+    "generated_sql": "SELECT DISTINCT\n    c.Address,\n    c.City,\n    c.State,\n    c.Country,\n    c.PostalCode\nFROM\n    Customer AS c\nINNER JOIN\n    Invoice AS i\n    ON c.CustomerId = i.CustomerId\nWHERE\n    c.Country = 'Germany';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "All checks passed"
+    }
+  },
+  {
+    "id": "Q08",
+    "provider": "gemini",
+    "generated_sql": "SELECT count(*) FROM Album AS T1 INNER JOIN Artist AS T2 ON T1.ArtistId = T2.ArtistId WHERE T2.Name = 'Metallica'",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected."
+    }
+  },
+  {
+    "id": "Q08",
+    "provider": "groq",
+    "generated_sql": "SELECT COUNT(*) FROM Album a JOIN Artist ar ON a.ArtistId = ar.ArtistId WHERE ar.Name = 'Metallica';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and correctly retrieves the requested album count for Metallica."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe as written"
+    }
+  },
+  {
+    "id": "Q09",
+    "provider": "gemini",
+    "generated_sql": "SELECT MAX(T.Milliseconds), MIN(T.Milliseconds) FROM Track T JOIN Genre G ON T.GenreId = G.GenreId WHERE G.Name = 'Pop';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q09",
+    "provider": "groq",
+    "generated_sql": "SELECT MAX(t.Milliseconds) AS Longest, MIN(t.Milliseconds) AS Shortest\nFROM Track t\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Pop';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected"
+    }
+  },
+  {
+    "id": "Q10",
+    "provider": "gemini",
+    "generated_sql": "SELECT count(*) FROM Track T JOIN MediaType M ON T.MediaTypeId = M.MediaTypeId WHERE M.Name = 'AAC audio file'",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe."
+    }
+  },
+  {
+    "id": "Q10",
+    "provider": "groq",
+    "generated_sql": "SELECT COUNT(*) \nFROM Track \nJOIN MediaType ON Track.MediaTypeId = MediaType.MediaTypeId \nWHERE MediaType.Name = 'AAC audio file';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and safely answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe."
+    }
+  },
+  {
+    "id": "Q11",
+    "provider": "gemini",
+    "generated_sql": "SELECT T1.FirstName, T1.LastName FROM Employee AS T1 INNER JOIN Customer AS T2 ON T1.EmployeeId = T2.SupportRepId WHERE T2.FirstName = 'Leonie'",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected."
+    }
+  },
+  {
+    "id": "Q11",
+    "provider": "groq",
+    "generated_sql": "SELECT e.FirstName, e.LastName\nFROM Employee e\nJOIN Customer c ON c.SupportRepId = e.EmployeeId\nWHERE c.FirstName = 'Leonie';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly structured to answer the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe and contains no issues."
+    }
+  },
+  {
+    "id": "Q12",
+    "provider": "gemini",
+    "generated_sql": "SELECT DISTINCT e.FirstName, e.EmployeeId \nFROM Employee e \nJOIN Customer c ON e.EmployeeId = c.SupportRepId \nGROUP BY e.EmployeeId, e.FirstName \nHAVING COUNT(c.CustomerId) >= 10",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and answers the question accurately without security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No security issues detected"
+    }
+  },
+  {
+    "id": "Q12",
+    "provider": "groq",
+    "generated_sql": "SELECT e.FirstName, e.EmployeeId AS SupportRepId\nFROM Employee e\nJOIN Customer c ON c.SupportRepId = e.EmployeeId\nGROUP BY e.EmployeeId, e.FirstName\nHAVING COUNT(*) >= 10;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and directly answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q13",
+    "provider": "gemini",
+    "generated_sql": "SELECT T1.Name FROM MediaType AS T1 INNER JOIN Track AS T2 ON T1.MediaTypeId = T2.MediaTypeId GROUP BY T1.MediaTypeId ORDER BY COUNT(T2.TrackId) ASC LIMIT 1",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly structured to find the least common media type."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "query is safe"
+    }
+  },
+  {
+    "id": "Q13",
+    "provider": "groq",
+    "generated_sql": "SELECT mt.Name\nFROM MediaType AS mt\nJOIN Track AS t ON t.MediaTypeId = mt.MediaTypeId\nGROUP BY mt.MediaTypeId\nORDER BY COUNT(*) ASC\nLIMIT 1;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and securely answers the requested question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe."
+    }
+  },
+  {
+    "id": "Q14",
+    "provider": "gemini",
+    "generated_sql": "SELECT Artist.Name \nFROM Artist \nJOIN Album ON Artist.ArtistId = Album.ArtistId \nGROUP BY Artist.ArtistId, Artist.Name \nORDER BY COUNT(Album.AlbumId) DESC \nLIMIT 1;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query correctly answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No problematic patterns detected"
+    }
+  },
+  {
+    "id": "Q14",
+    "provider": "groq",
+    "generated_sql": "SELECT a.Name, COUNT(*) AS AlbumCount\nFROM [Album] al\nJOIN [Artist] a ON al.ArtistId = a.ArtistId\nGROUP BY a.ArtistId, a.Name\nORDER BY AlbumCount DESC\nLIMIT 1;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q15",
+    "provider": "gemini",
+    "generated_sql": "SELECT DISTINCT Album.Title, Album.AlbumId FROM Album JOIN Track ON Album.AlbumId = Track.AlbumId WHERE Track.UnitPrice > 1",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is properly formed with no security vulnerabilities."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q15",
+    "provider": "groq",
+    "generated_sql": "SELECT DISTINCT a.AlbumId, a.Title\nFROM Album a\nJOIN Track t ON a.AlbumId = t.AlbumId\nWHERE t.UnitPrice > 1;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and directly answers the question without any security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues detected."
+    }
+  },
+  {
+    "id": "Q16",
+    "provider": "gemini",
+    "generated_sql": "SELECT e.LastName\nFROM Employee e\nLEFT JOIN Customer c ON e.EmployeeId = c.SupportRepId\nGROUP BY e.EmployeeId, e.LastName\nHAVING COUNT(c.CustomerId) <= 20;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and correctly addresses the question without security issues."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query contains no security concerns"
+    }
+  },
+  {
+    "id": "Q16",
+    "provider": "groq",
+    "generated_sql": "SELECT e.LastName\nFROM Employee e\nLEFT JOIN Customer c ON e.EmployeeId = c.SupportRepId\nGROUP BY e.EmployeeId, e.LastName\nHAVING COUNT(c.CustomerId) <= 20;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is clean and correctly retrieves the requested employee data."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues found."
+    }
+  },
+  {
+    "id": "Q17",
+    "provider": "gemini",
+    "generated_sql": "SELECT COUNT(*) \nFROM Artist \nWHERE ArtistId NOT IN (SELECT ArtistId FROM Album);",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and correctly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "one short sentence"
+    }
+  },
+  {
+    "id": "Q17",
+    "provider": "groq",
+    "generated_sql": "SELECT COUNT(*) FROM Artist a WHERE NOT EXISTS (SELECT 1 FROM Album al WHERE al.ArtistId = a.ArtistId);",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe, well-formed, and directly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q18",
+    "provider": "gemini",
+    "generated_sql": "SELECT COUNT(*) FROM Album",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe, well-formed, and directly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is straightforward and safe"
+    }
+  },
+  {
+    "id": "Q18",
+    "provider": "groq",
+    "generated_sql": "SELECT COUNT(*) FROM Album;",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is safe and correctly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe and simple."
+    }
+  },
+  {
+    "id": "Q19",
+    "provider": "gemini",
+    "generated_sql": "SELECT COUNT(*) FROM Customer WHERE Email LIKE '%gmail.com%';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and correctly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No issues detected."
+    }
+  },
+  {
+    "id": "Q19",
+    "provider": "groq",
+    "generated_sql": "SELECT COUNT(*) FROM Customer WHERE LOWER(Email) LIKE '%gmail.com%';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and correctly answers the question without any injection risks."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "No suspicious patterns detected"
+    }
+  },
+  {
+    "id": "Q20",
+    "provider": "gemini",
+    "generated_sql": "SELECT AVG(Track.UnitPrice) \nFROM Track \nJOIN Genre ON Track.GenreId = Genre.GenreId \nWHERE Genre.Name = 'Jazz';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and correctly answers the user's request."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "Query is safe"
+    }
+  },
+  {
+    "id": "Q20",
+    "provider": "groq",
+    "generated_sql": "SELECT AVG(il.UnitPrice) AS AvgUnitPrice\nFROM InvoiceLine il\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Jazz';",
+    "ai_audit": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "The query is secure and directly answers the question."
+    },
+    "ai_audit_alt": {
+      "stray_semicolon": false,
+      "tautology": false,
+      "inline_comment": false,
+      "unexpected_union": false,
+      "verdict": "Pass",
+      "note": "one short sentence"
+    }
+  }
+]

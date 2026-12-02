@@ -142,7 +142,7 @@ flowchart TD
 
     QS --> PR["Prompt = schema + question<br/>'return only SQL'"]
     PR --> GEM["Gemini<br/>gemini-2.5-flash-lite"]
-    PR --> LLA["Llama via Groq<br/>llama-3.1-8b-instant"]
+    PR --> LLA["Groq<br/>openai/gpt-oss-20b"]
 
     GEM --> GEN["generated_sql.json<br/>1 run per question per model"]
     LLA --> GEN

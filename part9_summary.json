@@ -1,0 +1,88 @@
+{
+  "run_date": "2026-12-02",
+  "gemini_model": "gemini-3.5-flash-lite",
+  "groq_model": "openai/gpt-oss-20b",
+  "questions": 20,
+  "scores": {
+    "gemini": {
+      "correct": 20,
+      "total": 20
+    },
+    "groq": {
+      "correct": 16,
+      "total": 20
+    }
+  },
+  "security": {
+    "manual_flags": 0,
+    "primary_auditor": "gemini",
+    "primary_flags": 0,
+    "alt_auditor": "groq",
+    "alt_flags": 0,
+    "manual_vs_primary_agree": "40/40"
+  },
+  "timings_ms": {
+    "B01": {
+      "norm_noindex": 0.015972499968484044,
+      "norm_index": 0.005674999993061647,
+      "denorm_noindex": 0.07112999999662861,
+      "denorm_index": 0.014985820016590878
+    },
+    "B02": {
+      "norm_noindex": 0.0707341599627398,
+      "norm_index": 0.008303340000566095,
+      "denorm_noindex": 0.09879666002234444,
+      "denorm_index": 0.00811500009149313
+    },
+    "B03": {
+      "norm_noindex": 0.0537491800787393,
+      "norm_index": 0.04208665995975025,
+      "denorm_noindex": 0.20799000005354173,
+      "denorm_index": 0.13437415997032076
+    },
+    "B04": {
+      "norm_noindex": 0.05772582007921301,
+      "norm_index": 0.0031616800697520375,
+      "denorm_noindex": 0.10537918002228253,
+      "denorm_index": 0.0030466599855571985
+    },
+    "B06": {
+      "norm_noindex": 0.13955916001577862,
+      "norm_index": 0.03421333996811882,
+      "denorm_noindex": 0.09343999990960583,
+      "denorm_index": 0.029345820075832307
+    }
+  },
+  "wallclock_seconds": {
+    "generation": 190.33096150000347,
+    "grading": 0.016267624996544328,
+    "ai_audit_primary": 184.42521495799883,
+    "ai_audit_alt": 182.37413120800193,
+    "benchmark": 0.5818249999938416
+  },
+  "hand_estimates_minutes": {
+    "performance": 120,
+    "security": 45,
+    "correctness": 180
+  },
+  "summary_table": {
+    "P": {
+      "time_user": "~120 min",
+      "time_ai": "0.6 s",
+      "score_user": "index ~2-5x faster; expected denormalization to win",
+      "score_ai": "fastest: denorm_index (0.03 ms)"
+    },
+    "S": {
+      "time_user": "~45 min",
+      "time_ai": "184.4 s",
+      "score_user": "expected 0-2 of 40 flagged",
+      "score_ai": "0 flagged (40/40 agree w/ you)"
+    },
+    "C": {
+      "time_user": "~180 min",
+      "time_ai": "190.3 s (generate 190.3 + grade 0.02)",
+      "score_user": "expected ~16/20 for each model",
+      "score_ai": "gemini 20/20 | groq 16/20"
+    }
+  }
+}
