@@ -102,18 +102,25 @@ Supporting files the notebook also produces: `ai_security_audit.json` (both audi
    the PeerJ survey). Any teammate can be asked to explain them during the presentation, and they
    are cited in Boxes 1 and 8. The notebook's reading log has a one-sentence takeaway per paper to
    check your understanding against — read the papers, don't just copy the log.
-2. **Names on the poster.** `[TA names]` and `Dr. [Instructor Name]` / `[instructor]@bowiestate.edu`
-   are the only placeholders left. Fill them in and re-export the PDF.
+2. **One e-mail address.** Authors are in — Isaiah Washington, Jelani Denmark, Joshua Sanders,
+   Maxwell Amakor, Dr. Md Kamruzzaman Sarker\*. The corresponding-author address still reads
+   `[confirm]@bowiestate.edu`; the department directory pattern suggests `msarker@bowiestate.edu`,
+   but confirm it before printing. Then re-export the PDF.
 
 ### Presentation plan — 7 minutes, everyone speaks
 
-| Who | Section | ~Time | The one thing to land |
+| Time | Who | Section | The one thing to land |
 |---|---|---|---|
-| Joshua (B) | Background + Methods | 1:45 | Where the 20 questions came from and how grading works — result sets, not SQL text |
-| Jelani (D) | Results: correctness | 1:30 | Both models understood the schema; every failure was the *shape* of the answer |
-| Isaiah (C) | Results: security | 1:30 | 40 read-only SELECTs, one flag, and the flag was wrong — syntax vs intent |
-| Maxwell (A) | Results: performance | 1:30 | Index beat denormalization 5/5; Chinook's own `IFK_*` indexes had to be dropped first |
-| Jelani (D) | Conclusions + Impact | 0:45 | Validate the result contract, not just the SQL |
+| 0:00–1:30 | Joshua Sanders (B) | Background + research question | Where the 20 questions came from (Spider) and why Chinook — small enough to verify every gold answer by hand |
+| 1:30–3:30 | Jelani Denmark (D) | Methods + correctness | Both models understood the schema; 3 of 4 failures were the *shape* of the answer, and Q20 was the question's fault |
+| 3:30–5:00 | Isaiah Washington (C) | Security | 40 read-only SELECTs, zero flags from three reviewers — and why that is weak evidence, not a clean bill of health |
+| 5:00–6:30 | Maxwell Amakor (A) | Performance | Index beat denormalization 5/5; Chinook's own `IFK_*` indexes had to be dropped first or the baseline is fake |
+| 6:30–7:00 | Jelani Denmark (D) | Conclusions | Validate the shape of the result, not just the SQL |
+
+**Full script, per person, with likely questions and answers:**
+[`docs/presentation_script.md`](presentation_script.md). The same script is in the notes pane of
+`poster/COSC431_AIQueryCheck_CURE_Poster.pptx`, and `poster/COSC431_D2_Speaker_Notes.pptx` is a
+rehearsal deck with one slide per presenter.
 
 Everyone must be able to answer questions about **any** section, not just their own.
 

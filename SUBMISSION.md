@@ -14,15 +14,23 @@ Everything below is also copied, ready to upload, into **`~/Downloads/COSC431_D2
 | 3 | `COSC431_AIQueryCheck_CURE_Poster.pptx` | the CURE poster |
 | 4 | `COSC431_AIQueryCheck_CURE_Poster.pdf` | the same poster as PDF |
 
+The poster `.pptx` carries the **full 7-minute speaking script in its notes pane**, and
+`COSC431_D2_Speaker_Notes.pptx` is a rehearsal deck with one slide per presenter (notes in the
+notes pane of each). `docs/presentation_script.md` is the same script as plain text. The
+rehearsal deck is for practice — it is not part of the upload.
+
 Supporting files included in the folder (not required, but they back up every number):
 `ai_security_audit.json`, `part9_summary.json`, `fig_correctness.png`, `fig_timing.png`,
 `fig_speedup.png`.
 
 ## Before you upload — two things only a person can do
 
-1. **Fill in the names.** The poster has exactly two placeholders: `[TA names]` and
-   `Dr. [Instructor Name]` with `[instructor]@bowiestate.edu`. Open the `.pptx`, replace them,
-   then re-export the PDF (File → Export → PDF). Nothing else on the poster needs editing.
+1. **Confirm one e-mail address.** Authors and instructor are in: *Isaiah Washington, Jelani
+   Denmark, Joshua Sanders, Maxwell Amakor, Dr. Md Kamruzzaman Sarker\**. The only thing left on
+   the poster is the corresponding-author address, which currently reads
+   `[confirm]@bowiestate.edu`. The department directory uses first-initial-plus-surname
+   (`byang@`, `rshumba@`), so it is very likely `msarker@bowiestate.edu` — but check it rather
+   than print a guess. Replace it in the `.pptx`, then re-export the PDF.
 2. **Read the five required papers.** Yu et al. 2018 (Spider); Rajkumar et al. 2022; Zhong et al.
    2020; Pedro et al. 2025; the PeerJ survey. Every team member is expected to have read them and
    can be asked to explain them during the presentation. Links are in the notebook's reading list.
