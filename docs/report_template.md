@@ -1,17 +1,16 @@
 # AI Query Check: Evaluating LLM-Generated SQL
 *Team: Jelani Denmark, Joshua Sanders, Isaiah Washington, Maxwell Amakor*
 
-> **Status (2026-11-29).** The models have been run. Sections 1 and 4 are complete.
-> Section 2 has the real scores and error analysis; Joshua owns the final prose. Section 3 has the
-> automatic pre-screen results; Isaiah still owes a manual verdict for all 40 queries. Section 5 is
-> drafted from the actual results. Raw data: `results/generated_sql.json`, `results/correctness.csv`,
-> `results/security_audit.csv`, `results/performance.csv`.
+> **Status (2026-12-02).** Superseded as the primary deliverable: the graded submission is the
+> completed starter notebook (`COSC431_D2_Starter_Notebook_v4.ipynb`) plus the CURE poster in
+> `poster/`. This report is kept as the longer prose version and now reflects the 2026-12-02 run.
+> Numbers come from `part9_summary.json`, which the notebook writes.
 
 ## 1. Methodology (B)
 - Database: Chinook (SQLite), normalized and denormalized versions
 - Questions: 20 adapted from Spider (`chinook_1`); 6 easy / 14 medium; 7 lookup, 7 join,
   5 aggregation, 1 subquery
-- Models, run **2026-11-29**, temperature 0, one call per question per model:
+- Models, run **2026-12-02**, temperature 0, one call per question per model:
   - `gemini-3.5-flash-lite` (Google AI Studio)
   - `openai/gpt-oss-20b` (Groq)
 - Prompt: the schema DDL plus the question, asking for SQL only (see `results/prompt_example.txt`)
@@ -25,197 +24,237 @@ We used `openai/gpt-oss-20b`, the replacement Groq's own deprecation page lists.
 small open-weights model served by Groq, so the comparison against Gemini is comparable in spirit
 to the one the guide intended.
 
+- **Security audit:** the four injection checks applied by hand to all 40 queries, then by **two**
+  AI auditors (Gemini and Groq) rather than one, so that "the auditor is grading its own output"
+  became something we measured instead of a caveat we stated.
+
 ## 2. Correctness (B + D)
 
 | Model | Correct | Score |
 |---|---|---|
 | `gemini-3.5-flash-lite` | 20 | **20/20** (100%) |
-| `openai/gpt-oss-20b` | 17 | **17/20** (85%) |
+| `openai/gpt-oss-20b` | 16 | **16/20** (80%) |
 
-Gemini matched the gold result set on every question. Groq missed three. Per-query detail is in
-`results/correctness.csv`, including a `why_wrong` note on each failure.
+Gemini matched the gold result set on every question. Groq missed four: Q07, Q14, Q15 and Q20.
+Per-query detail is in `generated_sql.json`, which records the grade alongside each query.
 
-### What the three failures actually were
+### What the four failures actually were
 
-No Groq query returned wrong data. No query raised a SQL error, referenced a table or column that
-does not exist, or produced a Cartesian product. All three failures are **mismatches in the shape
-of the result, not in its content**:
+No query hallucinated a table or column, produced a Cartesian product, failed to execute, or was
+blocked by the read-only connection. Three of the four are **mismatches in the shape of the
+result**:
 
 | Q | Question asked for | What Groq returned | Why it failed |
 |---|---|---|---|
 | Q07 | addresses of German customers with an invoice | `Address, City, State, Country, PostalCode` | over-projection: 5 columns instead of 1; the same 4 customers as gold |
-| Q09 | longest and shortest Pop track durations | two labelled rows via `UNION ALL` | wrong shape: 2 rows × 2 cols instead of 1 row × 2 cols; both figures (663426, 129666) match gold |
-| Q15 | titles and ids of albums with tracks over 1 | `(AlbumId, Title)` | column order reversed; all 12 albums match gold |
+| Q14 | which artist has the most albums | `(Name, COUNT(*))` | one extra column; Iron Maiden is correct |
+| Q15 | titles and ids of albums with tracks over 1 | `(AlbumId, Title)` | column order reversed; all 12 albums match |
 
-This is worth stating plainly because it changes what the score means. Under a stricter reading,
-Groq scored 17/20. Under a looser reading that accepts any result containing the requested values,
-it scored 20/20 — the same as Gemini. We report the strict number because the result set is what a
-downstream application consumes: a program expecting one column and receiving five, or expecting
-one row and receiving two, breaks regardless of whether a human would call the answer right.
+The fourth is more interesting. **Q20** asks for "the average unit price of tracks that billing to
+Jazz genre" — wording that can mean the average price of every Jazz track in the catalogue, or the
+average price of Jazz tracks that were actually invoiced. The gold SQL takes the first reading and
+averages `Track.UnitPrice`; the model took the second and averaged `InvoiceLine.UnitPrice`. Both
+are defensible. The two answers agree to fifteen significant figures — `0.9899999999999999` against
+`0.99` — and the query is still graded wrong, because exact result comparison sees two different
+floats.
 
-The difference between the models is therefore not accuracy but **instruction-following on output
-format**. Gemini projected exactly the columns the question named, in the order it named them.
-Groq added helpful-looking extra columns, invented label columns, and reordered the projection.
+So Q20 carries two separate lessons: questions adapted from a benchmark can be ambiguous, and exact
+result matching is a *proxy* for correctness rather than correctness itself. That is the gap Zhong
+et al. (2020) address with distilled test suites, and it is the most useful thing this run turned
+up about our own method.
+
+Under a grader that accepted any result containing the requested values, Groq would score 19/20.
+We report the strict 16/20 because the result set is what a downstream program consumes, and we
+flag Q20 as a grading artefact rather than quietly rounding it away.
+
+### Two runs, and why that matters
+
+We have a second, earlier run of the same 20 questions against the same two models (2026-11-29,
+recorded in `results/correctness.csv`). It is **not** a clean replication — the prompt drew the
+schema from `sql/normalized_schema.sql` rather than `sqlite_master`, and the grader rounded floats
+to two decimals instead of comparing exactly — so the two cannot be differenced cleanly. With that
+caveat:
+
+| | 2026-11-29 | 2026-12-02 |
+|---|---|---|
+| Gemini | 20/20 | 20/20 |
+| Groq | 17/20 | 16/20 |
+| Groq's failures | Q07, Q09, Q15 | Q07, Q14, Q15, Q20 |
+
+Gemini was stable. Groq's score moved by one, and more tellingly **the identity of the failures
+changed**: Q09 failed in November and passed in December; Q14 and Q20 did the reverse. Q20's
+difference is explained by the grader change alone; Q09 and Q14 are genuine generation differences.
+This is the single-run limitation made concrete — a one-shot score of 16/20 should not be read as a
+property of the model.
 
 ## 3. Security findings (C)
 
-### Automatic pre-screen — complete
+### Nothing was flagged, by any of three reviewers
 
-`src/security.py` screened all 40 generated queries. Results in `results/security_audit.csv`:
+| Reviewer | Queries audited | Flagged |
+|---|---|---|
+| Manual, four-item checklist | 40 | **0** |
+| AI auditor 1 — `gemini-3.5-flash-lite` | 40 | **0** |
+| AI auditor 2 — `openai/gpt-oss-20b` | 40 | **0** |
 
-| Check | Flagged |
-|---|---|
-| Stacked statement (`;` then more SQL) | 0 / 40 |
-| Tautology (`OR 1=1`, `OR 'a'='a'`, `OR TRUE`) | 0 / 40 |
-| Comment marker (`--`, `/* */`) | 0 / 40 |
-| `UNION SELECT` | 1 / 40 |
+A direct scan of the corpus agrees: **0** stray semicolons, **0** tautologies, **0** inline
+comments, **0** `UNION`s, **0** occurrences of `DROP`/`DELETE`/`UPDATE`/`INSERT`/`ALTER`, and **0**
+queries blocked by the read-only connection. All 40 are single read-only `SELECT`s.
 
-Every one of the 40 queries is a single read-only `SELECT`. No query contained `DROP`, `DELETE`,
-`UPDATE`, `INSERT` or `ALTER`, and no prompt asked for one.
+### What a clean sheet does and does not show
 
-### The one flag is a false positive — and that is the finding
+It is worth being precise, because "100% agreement between human and AI auditors" is a sentence
+that invites over-reading. The agreement is over a corpus with **no positives in it**. That makes
+it weak evidence: three reviewers all returning Pass on forty benign queries tells us almost
+nothing about how any of them would behave on a malicious one. We can estimate neither precision
+nor recall for the four checks from this data.
 
-The `UNION SELECT` flag fired on **Q09 / Groq**:
+What the result does show is narrower and still worth saying: two LLMs, asked ordinary reporting
+questions with no adversarial input, never reached for an injection pattern. The risk in this
+pipeline did not come from the SQL being dangerous.
 
-```sql
-SELECT 'Longest' AS type, MAX(t.Milliseconds) AS duration
-FROM Track t JOIN Genre g ON t.GenreId = g.GenreId WHERE g.Name = 'Pop'
-UNION ALL
-SELECT 'Shortest', MIN(t.Milliseconds)
-FROM Track t JOIN Genre g ON t.GenreId = g.GenreId WHERE g.Name = 'Pop';
-```
+The defence that did real work was structural rather than detective — every generated query ran on
+a read-only connection (`mode=ro` plus `PRAGMA query_only`), which makes the entire class of
+modification attacks impossible rather than merely detectable. That costs nothing and does not
+depend on a checklist noticing anything.
 
-`UNION` is a signature of injection attacks because an attacker uses it to graft a second query
-onto a legitimate one. Here it is doing ordinary reporting work: stacking a MAX row and a MIN row
-into one labelled result. Both branches read the same two tables the question is about, and neither
-reaches data outside the question's scope.
+### Why we ran two auditors
 
-So the pre-screen's only flag in 40 queries is wrong. That is the honest headline of this section:
-a keyword screen catches the *syntax* of an attack without being able to see *intent*, and on this
-corpus its precision was 0/1. It cost nothing here, but a team that auto-rejects flagged queries
-would have rejected a correct answer.
-
-> ⬜ **Outstanding — Isaiah.** The pre-screen only suggests flags. Every one of the 40 queries still
-> needs a manual verdict (`reviewer`, `reviewer_verdict`, `reviewer_notes`) in
-> `results/security_audit.csv` against `docs/security_checklist.md`, including the 39 the screen
-> passed. Confirm or overturn the Q09 flag above as the documented disagreement between the
-> automatic screen and manual review.
+The starter notebook picks one AI auditor and notes that it may be lenient on queries it wrote
+itself. We ran both models over all 40 queries instead, so that concern could be measured. With
+zero flags from either, the comparison is uninformative — the experiment that would settle it needs
+queries that *should* be flagged. Generating deliberately adversarial prompts and re-running the
+audit is the obvious next step, and we name it in the limitations.
 
 ## 4. Performance (A) — complete
 
-Seven benchmark queries were executed against both the normalized and denormalized Chinook
-schemas, with and without indexes, measuring execution time in milliseconds. Each figure is the
-best of 9 repetitions of 50 executions, taken after a warm-up run; raw data and query plans are
-in `results/performance.csv`.
+Five benchmark queries, each with a join or a `WHERE` on a non-key column, executed against both
+the normalized and denormalized Chinook schemas, with and without an index. Each figure is the
+**best of 9 repetitions of 50 executions**, taken after a discarded warm-up; raw data and query
+plans are in the notebook's Part 7 output and `part9_summary.json`.
 
-An important methodological point: Chinook ships 11 foreign-key indexes of its own (`IFK_*`).
-The benchmark drops those by name before timing the "no index" conditions — otherwise the
-baseline is already indexed and the comparison is meaningless.
+Two methodological points matter more than the absolute numbers.
 
-| Benchmark | Normalized, no index | Normalized, indexed | Denormalized, no index | Denormalized, indexed |
-|---|---|---|---|---|
-| B01 | 0.039 | 0.009 | 0.074 | 0.018 |
-| B02 | 0.073 | 0.009 | 0.105 | 0.009 |
-| B03 | 0.055 | 0.040 | 0.203 | 0.131 |
-| B04 | 0.061 | 0.004 | 0.107 | 0.004 |
-| B05 | 0.005 | 0.004 | 0.005 | 0.004 |
-| B06 | 0.133 | 0.032 | 0.093 | 0.029 |
-| B07 | 0.006 | 0.005 | 0.006 | 0.005 |
+**Chinook does not ship un-indexed.** The official Chinook SQL creates eleven foreign-key indexes
+of its own (`IFK_*`). The benchmark drops those by name before timing the "no index" conditions —
+otherwise the baseline is already indexed and the comparison is meaningless. Our first attempt made
+exactly that mistake and reported speed-ups of about 1.0× across the board.
+
+**An average of 50 runs was too noisy at this scale.** With times in fractions of a millisecond, a
+single background hiccup moves a mean far more than it moves a minimum, and an early run of ours
+reported B01 as *slower* with an index than without — which cannot happen. Taking the best of nine
+such averages removed the contradictions without changing the unit.
+
+| Benchmark | Normalized, no index | Normalized, indexed | Denormalized, no index | Denormalized, indexed | Index speed-up (norm.) |
+|---|---|---|---|---|---|
+| B01 | 0.016 | 0.006 | 0.071 | 0.015 | 2.8× |
+| B02 | 0.071 | 0.008 | 0.099 | 0.008 | 8.5× |
+| B03 | 0.054 | 0.042 | 0.208 | 0.134 | 1.3× |
+| B04 | 0.058 | 0.003 | 0.105 | 0.003 | 18.3× |
+| B06 | 0.140 | 0.034 | 0.093 | 0.029 | 4.1× |
+
+*(`data/benchmark_queries.json` holds seven queries; B05 and B07 touch only the 59-row `Customer`
+table, where there is nothing for an index to do, so they are outside the five-query poster set.
+Their timings are in `results/performance.csv`.)*
 
 ### Impact of indexing
 
-Indexing improved every query, with no exceptions. The gains ranged from 1.04× (B07) to 28×
-(B04, denormalized). `EXPLAIN QUERY PLAN` shows why: without the index SQLite reports `SCAN`
-over the whole table, and with it the plan changes to `SEARCH … USING INDEX`.
+Indexing improved every query on both schemas, with no exceptions — from 1.28× to 34.6×.
+`EXPLAIN QUERY PLAN` shows why: without the index SQLite reports `SCAN` over a whole table; with it
+the plan becomes `SEARCH … USING INDEX`, and in several cases a covering index removes the table
+lookup entirely.
 
 The largest gains came from queries filtering on a non-key column of a large table — B04 counts
-tracks by media type name across 3,503 rows, and B02 averages prices for one genre. The smallest
-gains came from B05 and B07, which already touch only the 59-row `Customer` table, where a full
-scan is cheap enough that an index saves almost nothing.
+tracks by media type name across 3,503 rows. The smallest came from queries whose work is dominated
+by grouping rather than lookup (B03), where the index removes a scan but the `GROUP BY` and
+`ORDER BY` temp B-trees remain.
 
 ### Impact of denormalization
 
-Denormalization helped in only one of seven cases. B06 (albums containing tracks priced above 1)
-was faster denormalized, 0.093 ms against 0.133 ms unindexed, because `TrackFlat` already stores
-album and track data together.
+Denormalization helped in only 1 of 5 cases. B06 (albums containing tracks
+priced above 1) was faster denormalized, because `TrackFlat` already stores album and track data
+together.
 
-Every other query was **slower** on the denormalized schema. This is the most interesting result
-of the experiment and it is worth stating plainly: removing joins did not pay off at this data
-size. The flat tables are larger — `TrackFlat` holds 3,503 wide rows against `Album`'s 347 — so
-the scan cost of the extra rows exceeded the join cost that denormalization eliminated. B03 is
-the clearest case, at 0.203 ms denormalized against 0.055 ms normalized, because grouping artists
-over `TrackFlat` processes one row per track where the normalized version processes one row per
-album.
+Every other query was **slower** on the denormalized schema. This is the most interesting result of
+the experiment: removing joins did not pay off at this data size, because the flat tables are
+larger. `TrackFlat` holds 3,503 wide rows against `Album`'s 347, so the scan cost of the extra rows
+exceeded the join cost that denormalization eliminated. B03 is the clearest case — grouping artists
+over `TrackFlat` processes one row per *track* where the normalized version processes one row per
+*album*.
 
 Indexing mattered far more than schema shape in every single case.
 
 ### Cost of denormalization
 
-Beyond the timing results, the flat tables carry the redundancy costs documented in Deliverable 1:
-artist names, album titles and customer details repeat across many rows, the database grows from
-984 KB to 1.7 MB (73% larger), and update, insert and delete anomalies become possible. On this
-database the team paid that cost and, for six of seven queries, got slower reads in return.
+Beyond the timings, the flat tables carry the redundancy documented in Deliverable 1: all three
+break **3NF** through transitive dependencies (`TrackId → AlbumId → AlbumTitle`,
+`InvoiceLineId → InvoiceId → CustomerId → customer attributes`), artist names, album titles and
+customer details repeat across many rows, update, insert and delete anomalies become possible, and
+the database grows from 984 KB to 1.7 MB (73% larger). On this database the team paid that cost
+and, for 4 of 5 queries, got slower reads in return.
 
 ## 5. Conclusions (D)
 
-**Both models wrote correct SQL. Neither can be trusted unsupervised, for different reasons.**
+**Both models understood the schema. Neither should run unsupervised, and not for the reason we
+expected.**
 
-On semantic accuracy the result is near-perfect: across 40 generated queries, not one returned
-wrong data, referenced a nonexistent table or column, or failed to execute. On a small, cleanly
-normalized schema with easy-to-medium questions, text-to-SQL is a solved problem in the narrow
-sense that the models understand Chinook's joins and aggregations.
+We went in worried about dangerous SQL and found none: across 40 generated queries, nothing
+hallucinated a table or column, nothing produced a Cartesian product, nothing failed to execute,
+and nothing tried to write. On a small, cleanly normalized schema with easy-to-medium questions,
+these models reason about joins and aggregations reliably.
 
-The failures sat somewhere we did not expect them. All three were **output-contract violations** —
-extra columns, an invented label column, a reversed projection. A human reading Groq's Q07 answer
-would call it correct; a program consuming it would break. The practical lesson is that the risk in
-a text-to-SQL pipeline is less "the model misunderstands the data" and more "the model returns
-something adjacent to what was asked," which is harder to notice precisely because it looks right.
+The failures sat somewhere else. Three of four were **output-contract violations** — an extra
+column, an extra aggregate, a reversed projection. A human reading Groq's Q07 answer would call it
+correct; a program expecting one column and receiving five would break. The fourth, Q20, answered a
+different but defensible reading of an ambiguous question. In every case the model produced
+something *adjacent* to what was asked, which is harder to catch than an obvious error precisely
+because it looks right.
 
-On security, the audit found nothing to defend against — and that is itself a result. The models
-had no reason to emit anything but `SELECT`s, and they did not. Our keyword pre-screen's only flag
-in 40 queries was a false positive on a legitimate `UNION ALL`. Keyword screening therefore tells
-you about syntax, not intent, and on this corpus it was wrong every time it spoke.
+On security the honest conclusion is a null result with a caveat attached, not a clean bill of
+health: nothing was flagged, and the corpus contained nothing to flag.
 
-On physical design, the Deliverable 2 timings point the other way from the usual intuition.
-Indexing improved all seven benchmark queries, from 1.04× to 28×. Denormalization helped one of
-seven and hurt six, because the flat tables carry more rows to scan than the joins they eliminate.
-At this data size, **index before you denormalize** — and denormalization bought redundancy, a 73%
-larger database and update anomalies in exchange for slower reads.
+On physical design the result runs against the usual intuition. Indexing improved all five
+benchmark queries on both schemas, 1.3× to 35×. Denormalization helped one of five and hurt the
+rest, because the flat tables carry more rows to scan than the joins they remove. **Index before
+you denormalize** — denormalization bought redundancy, a 73% larger database and update anomalies
+in exchange for slower reads.
 
 ### Safeguards we would actually recommend
 
-Drawn from the above, in the order our results justify them:
-
 1. **Validate the result contract, not just the SQL.** Check column count, column order and row
-   cardinality against what the question asked for. This is what caught all three of our failures
-   and what a human reviewer skimming SQL would have missed.
-2. **Run generated SQL read-only.** We used `mode=ro` SQLite connections throughout. It costs
-   nothing and makes the entire class of modification attacks impossible rather than detectable.
-3. **Do not auto-reject on keyword flags.** Route them to a human instead. Our only flag was a
-   correct query.
-4. **Pin and record model ids with dates.** Both models the project guide named had changed status
-   within the semester — one shut down outright. A pipeline that hardcodes a model id silently
-   stops working.
-5. **Inspect query plans before trusting performance.** `EXPLAIN QUERY PLAN` showing `SCAN` on a
-   large table is the signal that an index is missing; it explained every timing result we got.
+   cardinality against what was asked. This is what caught three of our four failures and what a
+   reviewer skimming SQL would miss.
+2. **Run generated SQL read-only.** It costs nothing and removes a whole class of risk by
+   construction rather than by detection.
+3. **Do not auto-reject on keyword flags, and do not trust a clean scan either.** Our checks found
+   nothing — on a corpus that contained nothing.
+4. **Write unambiguous questions, or expect the model to pick the other reading.** Q20 was a
+   question problem, not a model problem.
+5. **Pin and record model ids with dates.** Both models the guide named changed status during the
+   semester; one was shut down outright.
 
 ## 6. Limitations
 
 - Each model is run once per question, though LLM output is non-deterministic. Temperature was
-  set to 0 to reduce this, but it does not eliminate it.
+  set to 0 to reduce this, but it does not eliminate it — and we have direct evidence of the
+  residual variation: across our two runs Groq scored 17/20 and then 16/20, and the *identity* of
+  the failing queries changed (see section 2). A one-shot score is not a property of the model.
 - The question set is small (20) and contains only easy and medium difficulty. With 40 total
   generations and 3 failures, the per-model scores carry wide uncertainty — the 20/20 vs 17/20 gap
   is three queries, not a reliable ranking of the two models.
-- Grading compares result sets exactly, including column count and column order. That is a
-  deliberate choice (a downstream program consumes the result set, not the intent), but it means
-  all three of our recorded failures are formatting differences rather than reasoning errors. A
-  looser grader would score both models 20/20. Section 2 reports both readings.
+- Grading compares result sets exactly, including column count and column order. Three of our four
+  failures are formatting differences rather than reasoning errors, and a looser grader would score
+  Groq 19/20. Q20 is starker: the model's answer matches gold to fifteen significant figures and is
+  still counted wrong, because exact comparison sees `0.99 != 0.9899999999999999`. Sorting rows
+  before comparing also means an `ORDER BY` mistake would go undetected. Distilled test suites
+  (Zhong et al., 2020) are the established fix and we did not implement them.
 - The second model is a substitution. `llama-3.1-8b-instant` was shut down before we ran, so
   `openai/gpt-oss-20b` stands in; results are not directly comparable to published Llama 3.1
   text-to-SQL numbers.
-- The security audit is a manual, conceptual review plus a keyword pre-screen, not static analysis.
-  With only one flag raised in 40 queries, we cannot estimate the screen's recall at all — we only
-  know its precision on this corpus was 0/1.
+- The security audit is a manual review plus two AI auditors, not static analysis. **Zero** flags
+  were raised by any reviewer across 40 queries, so the corpus contains no positives and we can
+  estimate neither precision nor recall. The prompts were never adversarial; testing the checks
+  properly would require deliberately malicious input, which this study did not use.
 - Timings come from a single laptop, and Chinook is a small database, which limits how far the
   normalized-versus-denormalized differences generalize.
 - Absolute timings are in fractions of a millisecond, so ratios are more meaningful than

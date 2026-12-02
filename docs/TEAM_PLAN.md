@@ -54,42 +54,68 @@ Everyone writes gold SQL: B picks the questions and splits them across all four 
 
 ---
 
-## Deliverable 2: after the physical design and security units
+## Deliverable 2 — **due Wednesday 3 December, 12:30 pm**
 
-**Status as of 2026-11-29: the models have been run.** Gemini scored 20/20, Groq 17/20. All raw
-data is committed under `results/`. Nobody should re-run Step 3 — the generations are cached and
-the guide requires one run per question per model.
+> **Hard deadline.** Everything (notebook + poster) must be submitted **before class starts at
+> 12:30 pm on 3 December**. Late work is not accepted for presentation, and **there is no credit
+> without presenting** — a team that does not present receives a zero. 7 minutes per team.
+
+The assignment changed shape when the starter notebook came out: the deliverable is now the
+**completed starter notebook** plus a **CURE research poster**, not the Markdown report. Two things
+the original plan did not include: an **AI security auditor** (Part 6B) to compare against the
+manual audit, and a **manual-vs-AI time/score table** (Part 9).
+
+### What we submit
+
+| # | Item | Where it is | Status |
+|---|---|---|---|
+| 1 | Completed starter notebook, run top to bottom with outputs | `COSC431_D2_Starter_Notebook_v4.ipynb` | ☑ |
+| 2 | `generated_sql.json` — all 40 generations | repo root | ☑ |
+| 3 | Poster Boxes 0–9 filled in | inside the notebook | ☑ |
+| 4 | CURE poster, `.pptx` **and** PDF | `poster/` | ☑ |
+| 5 | Poster presented in class, 3 Dec | — | ☐ |
+
+Supporting files the notebook also produces: `ai_security_audit.json` (both auditors),
+`part9_summary.json` (every poster number, machine-readable), `fig_correctness.png`,
+`fig_timing.png`, `fig_speedup.png`.
+
+### Task status
 
 | # | Task | Who | Done |
 |---|---|---|---|
-| 1 | Everyone creates their **own** Gemini + Groq keys in their own `.env` | All | ◐ Jelani done; Joshua / Isaiah / Maxwell still need theirs to re-run anything locally |
-| 2 | Check current model names and rate limits, then update `.env.example` if they changed | D | ☑ |
-| 3 | Run notebook 02 Step 3 **once** on one machine, then commit `results/generated_sql.json` so no one else re-runs it | D | ☑ 40/40 cached, 2026-11-29 |
-| 4 | Step 4: grade, then fill in `why_wrong` for each incorrect query in `results/correctness.csv` | D + B | ☑ 3 failures, all annotated |
-| 5 | Step 5: manual security audit of **every** generated query → `results/security_audit.csv` | C (+A reviews) | ☐ **Isaiah — next up.** Auto pre-screen is done (1 flag, a false positive). All 40 need a manual verdict. |
-| 6 | Step 6: write 3–5 benchmark queries (joins / WHERE on non-key columns) in `data/benchmark_queries.json`, then run timing | A | ☑ 7 queries, `results/performance.csv` |
-| 7 | Report: A writes performance, B methodology + correctness, C security, D conclusions + limitations | All | ◐ Sections 1, 2, 4, 5, 6 drafted against real data. Section 3 waits on #5. Each owner reviews and finalizes their own prose. |
-| 8 | Slides: each person presents their own section. Hold a dry run where everyone explains a section that isn't theirs | All | ☐ |
+| 1 | Own Gemini + Groq keys in own `.env` | All | ◐ Jelani done; others need theirs only to re-run locally |
+| 2 | Confirm current model names and rate limits | D | ☑ `scripts/check_keys.py` |
+| 3 | Part 4 — run every question through both models, **once each** | D | ☑ 40/40 |
+| 4 | Part 5 — grade, and write `why_wrong` for each failure | D + B | ☑ |
+| 5 | Part 6A — manual security audit of all 40 | C | ☑ filled in the notebook; **Isaiah to review and sign off** |
+| 6 | Part 6B/6C — AI auditor, and manual-vs-AI comparison | C + D | ☑ both auditors run |
+| 7 | Part 7 — benchmark 5 queries × 4 conditions | A | ☑ |
+| 8 | Part 9 — manual vs AI time/score table | All | ☑ estimates in, measured side automatic |
+| 9 | Required reading — **every member reads all 5 required papers** | All | ☐ **outstanding for everyone** |
+| 10 | Poster built from the Poster Boxes | All | ☑ draft in `poster/`; needs TA + instructor names |
+| 11 | Each member proofreads one section; one verifies every number | All | ☐ |
+| 12 | Dry run — everyone explains a section that is not theirs | All | ☐ |
 
-### Two notes for whoever runs things next
+### Two things only a human can finish
 
-- **Do not re-run Step 6 from the notebook.** `results/performance.csv` was produced at a higher
-  repetition count (best of 9 × 50) than the notebook's default (5 × 20). The notebook's defaults
-  gave contradictory results — a query appearing slower *with* an index — and the report quotes the
-  higher-repetition numbers. Re-running the notebook cell would overwrite them with noisier data.
-- **`scripts/run_d2_pipeline.py`** is the terminal equivalent of notebook Steps 3–5, for Windows or
-  macOS. It is cache-safe: it never re-calls the API for a pair already in
-  `results/generated_sql.json`, and it never clobbers the reviewer columns in
-  `results/security_audit.csv`.
+1. **The reading.** Five required papers (Yu 2018 Spider; Rajkumar 2022; Zhong 2020; Pedro 2025;
+   the PeerJ survey). Any teammate can be asked to explain them during the presentation, and they
+   are cited in Boxes 1 and 8. The notebook's reading log has a one-sentence takeaway per paper to
+   check your understanding against — read the papers, don't just copy the log.
+2. **Names on the poster.** `[TA names]` and `Dr. [Instructor Name]` / `[instructor]@bowiestate.edu`
+   are the only placeholders left. Fill them in and re-export the PDF.
 
-**D2 submission checklist**
-- ☑ Generated SQL from both models: `results/generated_sql.json`
-- ☑ Correctness score per model + notes: `results/correctness.csv`
-- ◐ Security checklist for every query + flagged examples: `results/security_audit.csv` — auto
-  flags in, manual verdicts outstanding (Isaiah)
-- ☑ 4-condition timing + interpretation: `results/performance.csv` + report section 4
-- ◐ Written report: `docs/report_template.md` — section 3 outstanding
-- ☐ Presentation slides
+### Presentation plan — 7 minutes, everyone speaks
+
+| Who | Section | ~Time | The one thing to land |
+|---|---|---|---|
+| Joshua (B) | Background + Methods | 1:45 | Where the 20 questions came from and how grading works — result sets, not SQL text |
+| Jelani (D) | Results: correctness | 1:30 | Both models understood the schema; every failure was the *shape* of the answer |
+| Isaiah (C) | Results: security | 1:30 | 40 read-only SELECTs, one flag, and the flag was wrong — syntax vs intent |
+| Maxwell (A) | Results: performance | 1:30 | Index beat denormalization 5/5; Chinook's own `IFK_*` indexes had to be dropped first |
+| Jelani (D) | Conclusions + Impact | 0:45 | Validate the result contract, not just the SQL |
+
+Everyone must be able to answer questions about **any** section, not just their own.
 
 ---
 
